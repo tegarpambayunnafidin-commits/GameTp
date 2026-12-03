@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dikala Senja Jepang di Indonesia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#ff9a3c,#ffd27a 55%,#5fa85a 55%,#3d7a3a);min-height:100vh;color:#3b2a14;display:flex;justify-content:center}
+.s{display:none;width:100%;max-width:900px;padding:12px;text-align:center}.s.on{display:block}
+h1{font-size:clamp(24px,5vw,42px);margin:8px 0 0;color:#7a1f00;text-shadow:2px 2px #fff6}h2{margin:2px 0 10px;color:#5b2a00}
+.card{background:#fffbe9ee;border-radius:16px;padding:14px;margin:10px auto;max-width:520px;box-shadow:0 4px 14px #0004;text-align:left}
+input,select{width:100%;padding:9px;margin:4px 0;border-radius:8px;border:2px solid #c98b3a;font-size:16px}
+button{font-size:16px;font-weight:700;padding:11px 16px;margin:4px;border:0;border-radius:12px;background:#e8590c;color:#fff;cursor:pointer;box-shadow:0 3px #8a3300}button:active{transform:translateY(2px)}
+button.g{background:#2f9e44;box-shadow:0 3px #1b5e28}.mb button{display:block;width:100%;max-width:340px;margin:7px auto}
+#mod{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;padding:10px}#mod.on{display:flex}
+#mb{background:#fffbe9;border-radius:16px;padding:16px;max-width:680px;max-height:88vh;overflow:auto;width:100%;text-align:left}
+#wrap{position:relative;max-width:860px;margin:auto}canvas{width:100%;height:auto;border-radius:12px;border:4px solid #5b2a00;background:#fc8;touch-action:none}
+#hud{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;background:#fffbe9ee;border-radius:10px;padding:6px;font-size:14px;font-weight:700}
+#qp{position:absolute;inset:0;background:#2a1500e6;border-radius:12px;display:none;color:#fff;padding:10px;overflow:auto;text-align:left}
+#qp .o{display:block;width:100%;text-align:left;background:#fff;color:#3b2a14;box-shadow:0 2px #999;margin:5px 0}#qp .o.sel{background:#ffd43b;outline:3px solid #e8590c}#qp .o.ok{background:#8ce99a}#qp .o.no{background:#ffa8a8}
+#ctl{display:none;justify-content:center;gap:8px;margin-top:6px}#ctl button{font-size:20px;min-width:70px;user-select:none;touch-action:none}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #c98b3a;padding:4px}
+@media print{body{background:#fff}#mod,.np{display:none!important}}
+</style></head><body>
+<!-- MENU -->
+<div class="s on" id="menu"><div style="font-size:60px">👨‍🌾🌾🌅</div><h1>DIKALA SENJA JEPANG DI INDONESIA</h1><h2>Selamatkan Pertanian, Ungkap Sejarah Kemerdekaan!</h2>
+<div class="card"><b>Identitas Pemain</b><input id="nm" placeholder="Nama siswa"><input id="kl" placeholder="Kelas (mis. XI-1)"><input id="ab" type="number" placeholder="Nomor absen">
+<select id="md" onchange="$('kg').style.display=this.value=='k'?'block':'none'"><option value="i">Mode Individu</option><option value="k">Mode Kelompok / Kelas (bergiliran, 1 komputer)</option></select>
+<select id="kg" style="display:none"><option>Kelompok 1</option><option>Kelompok 2</option><option>Kelompok 3</option><option>Kelompok 4</option><option>Kelompok 5</option><option>Kelompok 6</option></select></div>
+<div class="mb"><button class="g" onclick="start()">▶ MULAI BERMAIN</button><button onclick="info('help')">PETUNJUK PERMAINAN</button><button onclick="info('mat')">MATERI SEJARAH</button><button onclick="info('mis')">MISI PERMAINAN</button><button onclick="board()">PAPAN SKOR / MENU GURU</button><button onclick="show('menu')">KELUAR / KEMBALI KE MENU</button><button id="snd" onclick="toggleSnd()">🔊 Audio: ON</button></div></div>
+<!-- GAME -->
+<div class="s" id="game"><div id="hud"><span>Level <b id="hL">1</b></span><span>Skor <b id="hS">0</b></span><span>🐞 <b id="hC">0</b></span><span>✅ <b id="hO">0</b></span><span>❌ <b id="hB">0</b></span><span>⏱ <b id="hT">0</b></span><span>Tanaman <b id="hH">100</b>% <b id="hHs"></b></span><span>Kemajuan <b id="hP">0</b>%</span></div>
+<div id="wrap"><canvas id="cv" width="800" height="450"></canvas><div id="qp"></div></div>
+<div id="ctl"><button id="bl">◀</button><button id="bf" class="g">SEMPROT</button><button id="br">▶</button><button id="bp" onclick="pause()">JEDA</button></div>
+<p class="np" style="font-size:13px;background:#fffbe9cc;border-radius:8px;margin:6px">A/D atau ←/→ gerak · SPASI semprot · P jeda · A–D pilih jawaban · ENTER konfirmasi</p></div>
+<!-- HASIL -->
+<div class="s" id="res"><h1 id="rT"></h1><div class="card" id="rB"></div><div class="mb np"><button class="g" onclick="start()">MAIN LAGI</button><button onclick="review()">LIHAT PEMBAHASAN</button><button onclick="window.print()">CETAK HASIL</button><button onclick="csv()">UNDUH HASIL CSV</button><button onclick="show('menu')">KEMBALI KE MENU</button></div></div>
+<div id="mod"><div id="mb"></div></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+/* ===== BANK SOAL: [level, soal, [jawaban benar, salah, salah, salah], penjelasan] — opsi diacak saat dimainkan ===== */
+const Q=[
+[1,"BPUPKI resmi dilantik pada tanggal ...",["28 Mei 1945","1 Maret 1945","7 Agustus 1945","17 Agustus 1945"],"BPUPKI diumumkan 1 Maret 1945 dan dilantik 28 Mei 1945."],
+[1,"Siapakah Ketua BPUPKI?",["Dr. Radjiman Wedyodiningrat","Soekarno","Mohammad Hatta","Soepomo"],"Ketua BPUPKI adalah Dr. Radjiman Wedyodiningrat."],
+[1,"Tugas utama BPUPKI adalah ...",["Menyelidiki dan mempersiapkan hal-hal penting bagi kemerdekaan","Memproklamasikan kemerdekaan","Membentuk tentara nasional","Mengesahkan UUD 1945"],"BPUPKI bertugas menyelidiki dan mempersiapkan hal penting terkait kemerdekaan; pengesahan dilakukan PPKI."],
+[1,"Sidang pertama BPUPKI berlangsung pada ...",["29 Mei – 1 Juni 1945","10 – 17 Juli 1945","22 Juni 1945","18 Agustus 1945"],"Sidang pertama BPUPKI: 29 Mei – 1 Juni 1945, membahas dasar negara."],
+[1,"Muhammad Yamin menyampaikan gagasan dasar negara pada ...",["29 Mei 1945","31 Mei 1945","1 Juni 1945","22 Juni 1945"],"Yamin berpidato pada hari pertama sidang, 29 Mei 1945."],
+[1,"Soepomo pada 31 Mei 1945 mengusulkan gagasan negara ...",["Integralistik (persatuan negara dan rakyat)","Liberal","Federal","Kerajaan"],"Soepomo mengusulkan negara integralistik."],
+[1,"Pidato dasar negara pada 1 Juni 1945, yang kemudian diperingati sebagai Hari Lahir Pancasila, disampaikan oleh ...",["Soekarno","Muhammad Yamin","Soepomo","Mohammad Hatta"],"Soekarno menyampaikan gagasan lima dasar negara pada 1 Juni 1945."],
+[1,"Mengapa Jepang membentuk BPUPKI pada 1945?",["Posisi Jepang terdesak dalam Perang Pasifik dan ingin menarik dukungan bangsa Indonesia","Indonesia sudah merdeka","Sekutu memerintahkannya","Belanda meminta Jepang pergi"],"Jepang terdesak Sekutu sehingga menjanjikan kemerdekaan kelak demi dukungan rakyat Indonesia."],
+[1,"Urutan peristiwa yang benar adalah ...",["Sidang I BPUPKI → Panitia Sembilan → Sidang II BPUPKI → Sidang PPKI","Panitia Sembilan → Sidang I → Sidang PPKI → Sidang II","Sidang PPKI → Sidang I → Panitia Sembilan → Sidang II","Sidang II → Sidang I → Panitia Sembilan → PPKI"],"Urutan: 29 Mei–1 Juni, 22 Juni, 10–17 Juli, lalu PPKI Agustus 1945."],
+[2,"Ketua Panitia Sembilan adalah ...",["Soekarno","Mohammad Hatta","Moh. Yamin","Radjiman"],"Panitia Sembilan diketuai Soekarno."],
+[2,"Piagam Jakarta dihasilkan Panitia Sembilan pada ...",["22 Juni 1945","1 Juni 1945","10 Juli 1945","18 Agustus 1945"],"Piagam Jakarta lahir 22 Juni 1945."],
+[2,"Siapa yang BUKAN anggota Panitia Sembilan?",["Dr. Radjiman Wedyodiningrat","Mohammad Hatta","A.A. Maramis","Wahid Hasyim"],"Radjiman Ketua BPUPKI, bukan anggota Panitia Sembilan."],
+[2,"Piagam Jakarta penting karena menjadi ...",["Naskah yang menjadi dasar Pembukaan UUD 1945","Teks proklamasi","Perjanjian dengan Belanda","Dasar pembentukan PPKI"],"Piagam Jakarta menjadi rancangan Pembukaan UUD 1945 dengan perubahan di sidang PPKI."],
+[2,"Rumusan sila pertama dalam Piagam Jakarta berbunyi ...",["Ketuhanan dengan kewajiban menjalankan syariat Islam bagi pemeluk-pemeluknya","Ketuhanan Yang Maha Esa","Kemanusiaan yang adil dan beradab","Persatuan Indonesia"],"Rumusan ini kemudian diubah PPKI menjadi 'Ketuhanan Yang Maha Esa'."],
+[2,"Sidang kedua BPUPKI berlangsung pada ...",["10 – 17 Juli 1945","29 Mei – 1 Juni 1945","7 Agustus 1945","22 Agustus 1945"],"Sidang kedua: 10–17 Juli 1945."],
+[2,"Hal yang dibahas pada sidang kedua BPUPKI adalah ...",["Rancangan UUD, bentuk negara, dan wilayah negara","Pembagian delapan provinsi","Pembentukan KNIP dan BKR","Pemilihan presiden"],"Sidang kedua membahas rancangan UUD, bentuk negara, wilayah, dan hal terkait konstitusi."],
+[2,"Panitia Perancang Undang-Undang Dasar dalam sidang kedua BPUPKI diketuai oleh ...",["Soekarno","Soepomo","Hatta","Radjiman"],"Panitia Perancang UUD diketuai Soekarno."],
+[2,"Hasil pembahasan bentuk negara pada sidang kedua BPUPKI adalah ...",["Mayoritas memilih bentuk republik","Mayoritas memilih kerajaan","Federasi Belanda","Negara serikat Jepang"],"Mayoritas anggota memilih bentuk negara republik."],
+[2,"Mengapa Piagam Jakarta disebut hasil kompromi?",["Karena disepakati golongan nasionalis Islam dan nasionalis sekuler","Karena disusun Jepang","Karena diputuskan satu orang","Karena disusun Belanda"],"Panitia Sembilan terdiri atas dua golongan yang mencapai kesepakatan."],
+[3,"PPKI dibentuk pada tanggal ...",["7 Agustus 1945","1 Maret 1945","28 Mei 1945","17 Agustus 1945"],"PPKI dibentuk 7 Agustus 1945."],
+[3,"Ketua dan wakil ketua PPKI adalah ...",["Soekarno dan Mohammad Hatta","Hatta dan Soekarno","Radjiman dan Soekarno","Soepomo dan Yamin"],"Ketua: Soekarno; wakil: Mohammad Hatta."],
+[3,"Sidang pertama PPKI diadakan pada ...",["18 Agustus 1945","19 Agustus 1945","22 Agustus 1945","17 Agustus 1945"],"Sidang pertama PPKI: 18 Agustus 1945."],
+[3,"Keputusan penting sidang PPKI 18 Agustus 1945 adalah ...",["Mengesahkan UUD 1945","Membentuk BKR","Membagi delapan provinsi","Melantik BPUPKI"],"Sidang 18 Agustus mengesahkan UUD 1945 dan memilih presiden dan wakil presiden."],
+[3,"Presiden dan wakil presiden pertama yang dipilih PPKI adalah ...",["Soekarno dan Mohammad Hatta","Hatta dan Sjahrir","Soekarno dan Sjahrir","Radjiman dan Hatta"],"PPKI memilih Soekarno dan Mohammad Hatta."],
+[3,"Mengapa rumusan sila pertama Piagam Jakarta diubah menjadi 'Ketuhanan Yang Maha Esa'?",["Demi menjaga persatuan bangsa setelah ada keberatan dari wakil Indonesia bagian timur","Karena diperintah Jepang","Karena Sekutu menuntut","Karena Hatta ingin berkuasa"],"Perubahan dilakukan demi persatuan seluruh bangsa."],
+[3,"Sidang PPKI 19 Agustus 1945 memutuskan ...",["Pembagian wilayah menjadi delapan provinsi dan pembentukan kementerian","Pengesahan UUD 1945","Pembentukan KNIP, PNI, dan BKR","Pelantikan PPKI"],"Sidang kedua PPKI membagi Indonesia atas 8 provinsi dan membentuk kementerian."],
+[3,"Manakah yang termasuk delapan provinsi pertama Indonesia?",["Sunda Kecil","Papua","Aceh","Yogyakarta"],"Delapan provinsi: Sumatera, Jawa Barat, Jawa Tengah, Jawa Timur, Borneo, Sulawesi, Maluku, Sunda Kecil."],
+[3,"Sidang PPKI 22 Agustus 1945 menghasilkan keputusan ...",["Pembentukan KNIP, PNI, dan BKR","Pengesahan UUD 1945","Pemilihan presiden","Pembagian provinsi"],"Sidang ketiga: Komite Nasional Indonesia, PNI, dan BKR."],
+[3,"Perbedaan peran BPUPKI dan PPKI adalah ...",["BPUPKI merumuskan rancangan, PPKI mengesahkan dan membentuk pemerintahan","BPUPKI mengesahkan UUD, PPKI membuat Piagam Jakarta","Keduanya sama persis","PPKI lebih dahulu dibentuk"],"BPUPKI menyelidiki dan merancang; PPKI menetapkan UUD dan perangkat negara."],
+[3,"Mengapa pengesahan UUD 1945 sehari setelah proklamasi sangat penting?",["Memberi dasar hukum bagi negara yang baru merdeka","Menggantikan teks proklamasi","Memenuhi syarat Jepang","Menghapus BPUPKI"],"UUD menjadi landasan konstitusional negara yang baru lahir."]
+];
+const TARGET=[5,7,10],LTIME=[300,360,300],LNAME=["Awal Perjuangan","Perumusan Dasar Negara","Detik-Detik Persiapan Kemerdekaan"];
+const PEST=[{e:"🦗",n:"Belalang",sp:60},{e:"🐀",n:"Tikus Sawah",sp:95},{e:"🐛",n:"Ulat Tanaman",sp:38},{e:"🐦",n:"Burung Pemakan Padi",sp:120}];
+/* ===== UTIL, AUDIO, MODAL ===== */
+let sndOn=true,AC;
+function tone(f,d,t="square",dl=0){if(!sndOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+dl;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sfx={shot:()=>tone(700,.08),ok:()=>{tone(523,.12,"triangle");tone(784,.2,"triangle",.12)},no:()=>tone(150,.35,"sawtooth"),lvl:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",i*.12)),win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,"triangle",i*.14)),lose:()=>[400,300,200,120].forEach((f,i)=>tone(f,.3,"sawtooth",i*.2)),hit:()=>tone(300,.1,"square")};
+function toggleSnd(){sndOn=!sndOn;$("snd").textContent="🔊 Audio: "+(sndOn?"ON":"OFF")}
+let amb=0;setInterval(()=>{if(S&&S.run&&!S.paused&&!S.ask&&sndOn&&Math.random()<.4)tone(1800+Math.random()*900,.06,"sine")},900); // suara latar sederhana (jangkrik/pedesaan)
+function show(id){["menu","game","res"].forEach(x=>$(x).classList.toggle("on",x==id));if(id!="game"&&S)S.run=false;$("mod").classList.remove("on")}
+function modal(h){$("mb").innerHTML=h+'<p style="text-align:center"><button onclick="$(\'mod\').classList.remove(\'on\')">TUTUP</button></p>';$("mod").classList.add("on")}
+function info(k){modal({help:"<h2>Petunjuk</h2><p>Kamu petani muda yang menjaga sawah di akhir masa pendudukan Jepang. Hama membawa teka-teki sejarah BPUPKI dan PPKI.</p><ul><li>Gerak: <b>A/D</b> atau panah, atau tombol layar.</li><li>Semprot: <b>SPASI</b> / tombol SEMPROT. Hama yang tersemprot memunculkan pertanyaan (15–20 detik).</li><li>Pilih jawaban A–D lalu <b>ENTER</b>/KONFIRMASI. Jawaban benar +100 poin + bonus cepat (maks. 30); tangkap hama +10.</li><li>Jawaban salah atau hama sampai ke tanaman mengurangi kesehatan tanaman. Jika 0%, permainan berakhir.</li><li>Level: 5, 6, 5 menit; target 5, 7, dan 10 tantangan. Bonus level 200, semua level 500.</li></ul>",
+mat:"<h2>Materi Sejarah</h2><b>BPUPKI</b>: diumumkan 1 Maret 1945, dilantik 28 Mei 1945; ketua Dr. Radjiman Wedyodiningrat. Sidang I (29 Mei–1 Juni): Yamin (29 Mei), Soepomo (31 Mei), Soekarno (1 Juni). Panitia Sembilan (ketua Soekarno) menghasilkan Piagam Jakarta 22 Juni. Sidang II (10–17 Juli): rancangan UUD, bentuk dan wilayah negara.<br><br><b>PPKI</b>: dibentuk 7 Agustus 1945; ketua Soekarno, wakil Hatta. 18 Agustus: UUD 1945 disahkan, Soekarno–Hatta dipilih, sila pertama menjadi 'Ketuhanan Yang Maha Esa'. 19 Agustus: delapan provinsi dan kementerian. 22 Agustus: KNIP, PNI, BKR.",
+mis:"<h2>Misi</h2><b>Level 1 – "+LNAME[0]+"</b> (min. 5 tantangan)<br><b>Level 2 – "+LNAME[1]+"</b> (min. 7)<br><b>Level 3 – "+LNAME[2]+"</b> (min. 10)<br>Selamatkan pertanian sampai akhir dan buktikan pemahamanmu tentang persiapan kemerdekaan!"}[k])}
+/* ===== STATE & GAME ===== */
+let S=null,keys={},last=0;const cv=$("cv"),c=cv.getContext("2d");
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){const nm=$("nm").value.trim();if(!nm){alert("Isi nama siswa dahulu.");return}
+const grp=$("md").value=="k";S={nm:grp?$("kg").value+" ("+nm+")":nm,kl:$("kl").value,ab:$("ab").value,mode:grp?"Kelompok":"Individu",lv:0,lt:LTIME[0],score:0,caught:0,ok:0,bad:0,hp:100,ans:0,done:0,used:{},log:[],px:400,shots:[],pests:[],sp:0,run:true,paused:false,ask:null,shake:0,fx:[]};
+show("game");$("ctl").style.display=("ontouch"in window||navigator.maxTouchPoints>0)?"flex":"none";sfx.lvl();last=performance.now();requestAnimationFrame(loop)}
+function pause(){if(!S||!S.run||S.ask)return;S.paused=!S.paused;$("bp").textContent=S.paused?"LANJUT":"JEDA"}
+function fire(){if(!S.run||S.paused||S.ask||S.cool>0)return;S.shots.push({x:S.px,y:350});S.cool=.28;sfx.shot()}
+function spawn(){const t=PEST[Math.random()*4|0],m=[1,1.3,1.6][S.lv],n=S.lv==2&&Math.random()<.5?2:1;for(let i=0;i<n;i++)S.pests.push({t,x:60+Math.random()*680,y:-20-i*40,ph:Math.random()*6,sp:t.sp*m*(.9+Math.random()*.2)})}
+function loop(now){if(!S||!S.run)return;const dt=Math.min(.05,(now-last)/1e3);last=now;
+if(!S.paused&&!S.ask){S.cool=Math.max(0,(S.cool||0)-dt);
+if(keys.l)S.px-=300*dt;if(keys.r)S.px+=300*dt;S.px=Math.max(30,Math.min(770,S.px));if(keys.f)fire();
+S.lt-=dt;S.sp-=dt;if(S.sp<=0){spawn();S.sp=[3.2,2.4,1.8][S.lv]*(.8+Math.random()*.4)}
+S.shots.forEach(s=>s.y-=480*dt);S.shots=S.shots.filter(s=>s.y>-10);
+for(const p of S.pests){p.y+=p.sp*dt;p.x+=Math.sin(p.y/40+p.ph)*(p.t.n=="Belalang"?70:40)*dt}
+for(const p of S.pests){if(p.y>345){p.dead=1;S.hp-=8;S.shake=.3;sfx.hit()}}
+hitTest();S.pests=S.pests.filter(p=>!p.dead);S.shake=Math.max(0,S.shake-dt);
+if(S.hp<=0){S.hp=0;end("GAME OVER");}else if(S.lt<=0)nextLevel(false)}
+draw();hud();if(S.run)requestAnimationFrame(loop)}
+function hitTest(){for(const s of S.shots)for(const p of S.pests){if(!p.dead&&!s.u&&Math.hypot(s.x-p.x,s.y-p.y)<30){p.dead=1;s.u=1;S.caught++;S.score+=10;S.fx.push({x:p.x,y:p.y,t:.4});ask(p);return}}S.shots=S.shots.filter(s=>!s.u)}
+/* ===== PERTANYAAN ===== */
+function ask(p){const pool=Q.map((q,i)=>i).filter(i=>Q[i][0]==S.lv+1);let fr=pool.filter(i=>!S.used[i]);if(!fr.length){pool.forEach(i=>delete S.used[i]);fr=pool}
+const i=fr[Math.random()*fr.length|0];S.used[i]=1;const q=Q[i],o=sh(q[2].map((t,k)=>({t,ok:k==0})));
+S.ask={i,o,sel:-1,tl:18,done:false,p};S.shots=[];renderQ()}
+function renderQ(){const a=S.ask,q=Q[a.i],L="ABCD";let h=`<h3>${a.p.t.e} ${a.p.t.n} membawa tantangan! — Sisa waktu: <b id="qt">${Math.ceil(a.tl)}</b> dtk</h3><p style="font-size:17px">${q[1]}</p>`;
+a.o.forEach((x,k)=>{h+=`<button class="o ${a.done?(x.ok?"ok":(k==a.sel?"no":"")):(k==a.sel?"sel":"")}" onclick="pick(${k})">${L[k]}. ${x.t}</button>`});
+if(a.done)h+=`<p style="font-size:16px"><b>${a.res?"HEBAT! Jawaban Anda benar. Pertanian berhasil diselamatkan!":"BELUM TEPAT! Pelajari kembali peristiwa sejarah tersebut."}</b><br>${q[3]}</p><button class="g" onclick="cont()">LANJUT ▶</button>`;else h+=`<button class="g" onclick="confirmA()">KONFIRMASI (Enter)</button>`;
+$("qp").innerHTML=h;$("qp").style.display="block"}
+function pick(k){if(S.ask&&!S.ask.done){S.ask.sel=k;renderQ()}}
+function confirmA(timeout){const a=S.ask;if(!a||a.done)return;if(a.sel<0&&!timeout)return;a.done=true;const q=Q[a.i];a.res=a.sel>=0&&a.o[a.sel].ok;let bonus=0;
+if(a.res){bonus=Math.round(30*a.tl/18);S.score+=100+bonus;S.ok++;sfx.ok()}else{S.bad++;S.hp-=15;S.shake=.4;sfx.no();S.wrongLv=S.wrongLv||{};S.wrongLv[S.lv]=1}
+S.log.push({lv:S.lv+1,q:q[1],mine:a.sel>=0?a.o[a.sel].t:"(waktu habis)",right:q[2][0],exp:q[3],ok:a.res});renderQ()}
+function cont(){$("qp").style.display="none";S.ask=null;S.ans++;last=performance.now();
+if(S.hp<=0){S.hp=0;end("GAME OVER");return}if(S.ans>=TARGET[S.lv])nextLevel(true)}
+function nextLevel(met){if(met){S.score+=200;S.done=S.lv+1}
+if(S.lv==2){if(met)S.score+=500;end(met?"SELAMAT! SEMUA LEVEL SELESAI":"WAKTU HABIS");return}
+S.lv++;S.lt=LTIME[S.lv];S.ans=0;S.pests=[];S.shots=[];sfx.lvl();flash("Level "+(S.lv+1)+": "+LNAME[S.lv])}
+function flash(t){S.fx.push({msg:t,t:2.2})}
+/* ===== GAMBAR ===== */
+function draw(){c.save();if(S.shake>0)c.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
+const d=[["#ff9a3c","#ffd27a"],["#e8590c","#f59f00"],["#4a2a5a","#c2561e"]][S.lv];let g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,d[0]);g.addColorStop(1,d[1]);c.fillStyle=g;c.fillRect(0,0,800,450);
+c.fillStyle=S.lv==2?"#ffcf8a":"#fff3b0";c.beginPath();c.arc(640,190,42,0,7);c.fill();
+c.fillStyle="#5c6b8a";c.beginPath();c.moveTo(0,260);c.lineTo(150,130);c.lineTo(300,260);c.lineTo(450,160);c.lineTo(620,260);c.lineTo(720,180);c.lineTo(800,260);c.fill();
+c.fillStyle="#4f9a3f";c.fillRect(0,260,800,190);c.fillStyle="#3d7a3a";for(let y=290;y<450;y+=30)c.fillRect(0,y,800,4);
+c.font="30px serif";c.textAlign="center";c.fillText("🏠",70,285);
+const pl=S.hp>=70?"🌾":S.hp>=30?"🌿":"🥀";c.font="34px serif";for(let x=30;x<800;x+=60)c.fillText(pl,x,425);
+c.font="42px serif";c.fillText("👨‍🌾",S.px,385);
+c.fillStyle="#4dabf7";S.shots.forEach(s=>{c.beginPath();c.arc(s.x,s.y,6,0,7);c.fill()});
+c.font="34px serif";S.pests.forEach(p=>c.fillText(p.t.e,p.x,p.y+12));
+S.fx.forEach(f=>{f.t-=.016;if(f.msg){c.font="bold 28px sans-serif";c.fillStyle="#fff";c.strokeStyle="#7a1f00";c.lineWidth=5;c.strokeText(f.msg,400,200);c.fillText(f.msg,400,200)}else{c.font="30px serif";c.fillText("💦",f.x,f.y)}});S.fx=S.fx.filter(f=>f.t>0);
+if(S.paused){c.fillStyle="#0008";c.fillRect(0,0,800,450);c.fillStyle="#fff";c.font="bold 40px sans-serif";c.fillText("⏸ JEDA — tekan P / LANJUT",400,230)}c.restore()}
+function hud(){const tot=TARGET[0]+TARGET[1]+TARGET[2],dn=(S.lv>0?TARGET[0]:0)+(S.lv>1?TARGET[1]:0)+S.ans;
+$("hL").textContent=S.lv+1;$("hS").textContent=S.score;$("hC").textContent=S.caught;$("hO").textContent=S.ok;$("hB").textContent=S.bad;
+$("hT").textContent=Math.floor(S.lt/60)+":"+String(Math.floor(S.lt%60)).padStart(2,"0");$("hH").textContent=Math.max(0,Math.round(S.hp));
+$("hHs").textContent=S.hp>=70?"🌾 Sehat":S.hp>=30?"🌿 Mulai rusak":"🥀 Kritis";$("hP").textContent=Math.min(100,Math.round(dn/tot*100));
+if(S.ask&&!S.ask.done){S.ask.tl-=.016;const e=$("qt");if(e)e.textContent=Math.max(0,Math.ceil(S.ask.tl));if(S.ask.tl<=0)confirmA(true)}}
+setInterval(()=>{if(S&&S.ask&&!S.ask.done&&!S.paused){}},1e3);
+/* ===== AKHIR, HASIL, REKAP ===== */
+function rec(){try{return JSON.parse(localStorage.getItem("dsj")||"[]")}catch(e){return[]}}
+function end(t){S.run=false;$("qp").style.display="none";const n=S.ok+S.bad,pct=n?Math.round(S.ok/n*100):0,cat=pct>=90?"AHLI SEJARAH KEMERDEKAAN":pct>=80?"PENJAGA SEJARAH":pct>=70?"PEJUANG SEJARAH":"CALON PENJAGA SEJARAH";
+Object.assign(S,{pct,cat,title:t,cond:S.hp>=70?"Sehat":S.hp>=30?"Mulai rusak":S.hp>0?"Kritis":"Gagal"});
+const r=rec();r.push({nama:S.nm,kelas:S.kl,absen:S.ab,mode:S.mode,skor:S.score,benar:S.ok,salah:S.bad,persen:pct,level:S.done,hama:S.caught,tanaman:S.cond,kategori:cat,waktu:new Date().toLocaleString("id-ID")});try{localStorage.setItem("dsj",JSON.stringify(r))}catch(e){}
+(S.hp<=0||t=="WAKTU HABIS"?sfx.lose:sfx.win)();
+const wl=Object.keys(S.wrongLv||{}).map(k=>"Level "+(+k+1)+" ("+LNAME[k]+")").join(", ")||"Tidak ada — pertahankan!";
+$("rT").textContent=t;$("rB").innerHTML=`<b>${S.nm}</b> · Kelas ${S.kl||"-"} · Absen ${S.ab||"-"}<br>Total skor: <b>${S.score}</b><br>Benar: ${S.ok} · Salah: ${S.bad} · Ketepatan: <b>${pct}%</b><br>Level tertinggi selesai: ${S.done} · Hama tertangkap: ${S.caught}<br>Kondisi pertanian: ${S.cond} (${Math.round(S.hp)}%)<br><h2>🏅 ${cat}</h2><b>Materi yang perlu dipelajari lagi:</b> ${wl}`;show("res")}
+function review(){modal("<h2>Pembahasan</h2>"+(S.log.map((l,i)=>`<p><b>${i+1}. [L${l.lv}] ${l.q}</b><br>${l.ok?"✅":"❌"} Jawabanmu: ${l.mine}<br>Benar: ${l.right}<br><i>${l.exp}</i></p>`).join("")||"Belum ada jawaban."))}
+function csv(rows){rows=rows||rec();const h=["nama","kelas","absen","mode","skor","benar","salah","persen","level","hama","tanaman","kategori","waktu"];
+const t="\ufeff"+h.join(";")+"\n"+rows.map(r=>h.map(k=>'"'+String(r[k]).replace(/"/g,'""')+'"').join(";")).join("\n");
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download="rekap_dikala_senja.csv";a.click()}
+function board(){const r=rec().sort((a,b)=>b.skor-a.skor);modal("<h2>Papan Skor / Menu Guru</h2><p style='font-size:13px'>Data tersimpan di browser perangkat ini saja (localStorage). Data dari perangkat lain tidak otomatis terkumpul; unduh CSV dari tiap perangkat.</p><table><tr><th>#</th><th>Nama</th><th>Kls</th><th>Mode</th><th>Skor</th><th>B/S</th><th>%</th><th>Kategori</th></tr>"+r.map((x,i)=>`<tr><td>${i+1}</td><td>${x.nama}</td><td>${x.kelas}</td><td>${x.mode}</td><td>${x.skor}</td><td>${x.benar}/${x.salah}</td><td>${x.persen}</td><td>${x.kategori}</td></tr>`).join("")+"</table><p><button onclick='csv()'>UNDUH REKAP CSV</button><button onclick=\"if(confirm('Hapus semua data?')){localStorage.removeItem('dsj');board()}\">HAPUS DATA</button></p>")}
+/* ===== KONTROL ===== */
+addEventListener("keydown",e=>{if(!S||!S.run||!$("game").classList.contains("on"))return;const k=e.key.toLowerCase();
+if(S.ask){if(!S.ask.done&&"abcd".includes(k)&&k.length==1)pick("abcd".indexOf(k));if(k=="enter"){S.ask.done?cont():confirmA()}return}
+if(k=="a"||k=="arrowleft")keys.l=1;if(k=="d"||k=="arrowright")keys.r=1;if(k==" "){keys.f=1;e.preventDefault()}if(k=="p")pause()});
+addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k=="a"||k=="arrowleft")keys.l=0;if(k=="d"||k=="arrowright")keys.r=0;if(k==" ")keys.f=0});
+[["bl","l"],["br","r"],["bf","f"]].forEach(([id,k])=>{const b=$(id);["pointerdown"].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();keys[k]=1}));["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
+</script></body></html>
